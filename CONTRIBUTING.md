@@ -10,7 +10,7 @@ The project builds without an Xcode project or external package dependencies.
 `Package.swift` supports editor indexing; it does not assemble or sign the app.
 
 ```sh
-git clone https://github.com/coledeb/vorssaint-utils.git
+git clone https://github.com/rosebled/vorssaint-utils.git
 cd vorssaint-utils
 python3 Tools/build-local.py --dev
 build/stage.noindex/Vorssaint.app/Contents/MacOS/Vorssaint --selftest

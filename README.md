@@ -25,7 +25,7 @@
 <p align="center">
   <a href="https://github.com/vorssaint/vorssaint-utils/releases"><img src="https://img.shields.io/github/v/release/vorssaint/vorssaint-utils?label=upstream%20release&color=4c8dff" alt="Latest upstream release"></a>
   <a href="https://github.com/vorssaint/vorssaint-utils/releases"><img src="https://img.shields.io/github/downloads/vorssaint/vorssaint-utils/total?label=upstream%20downloads&color=4c8dff" alt="Upstream downloads"></a>
-  <a href="https://github.com/coledeb/vorssaint-utils/actions/workflows/ci.yml"><img src="https://github.com/coledeb/vorssaint-utils/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI status"></a>
+  <a href="https://github.com/rosebled/vorssaint-utils/actions/workflows/ci.yml"><img src="https://github.com/rosebled/vorssaint-utils/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI status"></a>
   <a href="#what-you-need"><img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-black" alt="macOS 14 and newer, Apple Silicon"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License GPL 3.0 or later"></a>
 </p>
@@ -79,7 +79,7 @@ Per app volume, a real system monitor, a better app switcher, window snapping, D
 > - **Separate fork identity.** Bundle ID `com.coledeb.vorssaint.utils` separates this fork’s settings, data, permissions and fan helper from upstream, even at the same install path; grant the fork its own macOS permissions.
 > - **Upstream update proposals.** A scheduled [sync workflow](.github/UPSTREAM_SYNC.md) opens or refreshes pull requests for manual review and merging; update the installed fork by pulling its source and rebuilding.
 >
-> For full details of each change, see the [commits list](https://github.com/coledeb/vorssaint-utils/commits/main).
+> For full details of each change, see the [commits list](https://github.com/rosebled/vorssaint-utils/commits/main).
 
 ## Install only what you use
 
@@ -261,7 +261,7 @@ See the [permissions guide](docs/PERMISSIONS.md) for which features need access 
 ### Build it yourself
 
 ```sh
-git clone https://github.com/coledeb/vorssaint-utils.git
+git clone https://github.com/rosebled/vorssaint-utils.git
 cd vorssaint-utils
 python3 Tools/build-local.py --dev
 open build/stage.noindex/Vorssaint.app
