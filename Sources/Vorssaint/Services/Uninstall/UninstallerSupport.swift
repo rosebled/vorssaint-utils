@@ -902,7 +902,7 @@ enum UninstallerSupport {
     /// Vorssaint's own identifiers, among the protected ones.
     private static func isOwnBundleID(_ id: String) -> Bool {
         let lowered = id.lowercased()
-        return lowered == "com.coledeb.vorssaint.utils" || lowered == "com.vorssaint" || lowered.hasPrefix("com.vorssaint.")
+        return lowered == "com.rosebled.vorssaint.utils" || lowered == "com.vorssaint" || lowered.hasPrefix("com.vorssaint.")
             || lowered.hasPrefix("vorss.")
     }
 

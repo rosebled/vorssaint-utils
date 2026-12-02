@@ -9,7 +9,7 @@
 # Other bundle identities and their app bundles are left in place.
 set -uo pipefail
 
-BUNDLE="com.coledeb.vorssaint.utils"
+BUNDLE="com.rosebled.vorssaint.utils"
 APP="/Applications/Vorssaint.app"
 
 # A readable domain with a missing key is different from a failed read. Export

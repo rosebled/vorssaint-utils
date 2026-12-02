@@ -13,12 +13,15 @@ Vorssaint is built to be local-first. Core features run on your Mac, and the app
 
 ## Fork identity and inherited services
 
-This fork uses `com.coledeb.vorssaint.utils` for its preferences and private local
+This fork uses `com.rosebled.vorssaint.utils` for its preferences and private local
 storage, separate from upstream's `com.vorssaint.utils`. Installing at the same
 `/Applications/Vorssaint.app` path replaces the app bundle without deleting or
 importing upstream preferences or data. Portable settings can be copied once
 from the previous local development domain, `com.vorssaint.utils.dev`; its stored
-history, folder grants and system recovery state are not moved.
+history, folder grants and system recovery state are not moved. Preferences
+from the fork's earlier ID, `com.coledeb.vorssaint.utils`, are copied once in
+full, except records of macOS permissions and the fan helper registration,
+which belong to the old ID.
 
 The online services described below are inherited from upstream, not operated
 by the fork maintainer. Optional screenshot/recording sharing and submitted
@@ -60,7 +63,7 @@ Covers for Firefox-based browsers are off until you turn on Find covers for Fire
 
 Vorssaint opens only a few kinds of connection, and each one belongs to a visible feature.
 
-1. **Self-update checks are disabled for this fork.** Builds identified as `com.coledeb.vorssaint.utils` do not check or install the original app's GitHub releases. Update the fork by pulling its source and rebuilding. The separate App updates feature described below can still check other installed apps when enabled.
+1. **Self-update checks are disabled for this fork.** Builds identified as `com.rosebled.vorssaint.utils` do not check or install the original app's GitHub releases. Update the fork by pulling its source and rebuilding. The separate App updates feature described below can still check other installed apps when enabled.
 
 2. **The internet speed test, only when you ask.** The optional speed test in the Network section reaches Cloudflare's public speed endpoints at `speed.cloudflare.com` to measure latency and your download and upload throughput. This happens only when you start a test yourself, and never on its own.
 

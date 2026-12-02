@@ -27,7 +27,7 @@ enum WallpaperStore {
     // lives with the app, not in the system wallpaper store
     static var backupURL: URL {
         let fallback = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
-            .appendingPathComponent("Library/Application Support/\(Bundle.main.bundleIdentifier ?? "com.coledeb.vorssaint.utils")",
+            .appendingPathComponent("Library/Application Support/\(Bundle.main.bundleIdentifier ?? "com.rosebled.vorssaint.utils")",
                                     isDirectory: true)
         let container = PrivateFileStore.containerURL ?? fallback
         return container.appendingPathComponent("WallpaperIndex.vorssaint-bak",

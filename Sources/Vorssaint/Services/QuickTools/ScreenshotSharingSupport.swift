@@ -82,7 +82,7 @@ enum ScreenshotSharingSupport {
     }
 
     static let productionEndpoint = URL(string: "https://screenshots.vorssaint.com")!
-    static let developerBundleIdentifier = "com.coledeb.vorssaint.utils"
+    static let developerBundleIdentifier = "com.rosebled.vorssaint.utils"
     static let maximumUploadBytes = 25 * 1_024 * 1_024
 
     static func endpoint(bundleIdentifier: String?, developerOverride: String?) -> URL {

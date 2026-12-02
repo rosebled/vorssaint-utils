@@ -23,10 +23,10 @@ app at that path; it does not launch the app automatically. For a build without
 installation, open `build/stage.noindex/Vorssaint.app`.
 
 This fork keeps the app and executable named `Vorssaint`, with bundle ID
-`com.coledeb.vorssaint.utils` in both debug and release builds. Its fan helper
-uses `com.coledeb.vorssaint.utils.fan-control`. Upstream self-updates are disabled.
+`com.rosebled.vorssaint.utils` in both debug and release builds. Its fan helper
+uses `com.rosebled.vorssaint.utils.fan-control`. Upstream self-updates are disabled.
 `--install` targets `/Applications/Vorssaint.app` and can replace this fork,
-its former `com.vorssaint.utils.dev` build, or the official `com.vorssaint.utils`
+its former `com.coledeb.vorssaint.utils` or `com.vorssaint.utils.dev` builds, or the official `com.vorssaint.utils`
 app. Only the app bundle is replaced: upstream preferences, stored data, and
 permissions are not deleted or imported. Process shutdown uses bundle IDs;
 when replacing upstream, its running processes are stopped before replacement.

@@ -76,7 +76,7 @@ Per app volume, a real system monitor, a better app switcher, window snapping, D
 > - **Panel fits its content.** Balanced spacing and content-based sizing reduce empty space while keeping long sections scrollable.
 > - **Single-tab selector visibility.** Choose whether to hide the tab selector when only one section is visible.
 > - **Local builds without a paid certificate.** [Tools/build-local.py](Tools/build-local.py) wraps the upstream build with a free, stable self-signed identity and a local compiler cache, so permissions survive rebuilds and fan control can connect. The app and executable are named Vorssaint, including when installed at `/Applications/Vorssaint.app`.
-> - **Separate fork identity.** Bundle ID `com.coledeb.vorssaint.utils` separates this fork’s settings, data, permissions and fan helper from upstream, even at the same install path; grant the fork its own macOS permissions.
+> - **Separate fork identity.** Bundle ID `com.rosebled.vorssaint.utils` separates this fork’s settings, data, permissions and fan helper from upstream, even at the same install path; grant the fork its own macOS permissions. Settings from the earlier `com.coledeb.vorssaint.utils` ID carry over once on first launch.
 > - **Upstream update proposals.** A scheduled [sync workflow](.github/UPSTREAM_SYNC.md) opens or refreshes pull requests for manual review and merging; update the installed fork by pulling its source and rebuilding.
 >
 > For full details of each change, see the [commits list](https://github.com/rosebled/vorssaint-utils/commits/main).
@@ -201,10 +201,12 @@ Follow [Build it yourself](#build-it-yourself) below to build the customized app
 
 The app and executable are both named **Vorssaint**. Installation uses
 `/Applications/Vorssaint.app`, so it can replace the official app in the same
-location. Its bundle ID, `com.coledeb.vorssaint.utils`, keeps its preferences,
+location. Its bundle ID, `com.rosebled.vorssaint.utils`, keeps its preferences,
 stored data, permissions and fan helper separate from upstream’s
 `com.vorssaint.utils` identity. Replacing the app does not remove or import
-upstream’s settings or data. Grant the fork its own macOS permissions when asked.
+upstream’s settings or data. Settings from the fork’s earlier
+`com.coledeb.vorssaint.utils` ID are copied over once on first launch. Grant
+the fork its own macOS permissions when asked, including again after that change.
 
 Portable settings from the previous local `com.vorssaint.utils.dev` build are
 copied once, without overwriting existing fork settings. Stored history, folder

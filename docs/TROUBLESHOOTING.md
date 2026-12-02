@@ -2,7 +2,7 @@
 
 A quick guide to the snags people hit most. If none of it helps, jump to [reporting a useful bug](#reporting-a-useful-bug) at the end.
 
-The permission and uninstall commands below target this fork, `com.coledeb.vorssaint.utils`. The official app uses `com.vorssaint.utils`; its settings, data and permissions are separate, even when the app name and install path are the same.
+The permission and uninstall commands below target this fork, `com.rosebled.vorssaint.utils`. The official app uses `com.vorssaint.utils`; its settings, data and permissions are separate, even when the app name and install path are the same.
 
 ## The app will not open
 
@@ -118,18 +118,18 @@ To wipe Vorssaint's granted permissions and let macOS ask again from scratch, pi
 - **From Terminal.** Reset all of Vorssaint's privacy permissions at once.
 
   ```sh
-  tccutil reset All com.coledeb.vorssaint.utils
+  tccutil reset All com.rosebled.vorssaint.utils
   ```
 
   Or reset a single kind, for example.
 
   ```sh
-  tccutil reset Accessibility com.coledeb.vorssaint.utils
-  tccutil reset ScreenCapture com.coledeb.vorssaint.utils
+  tccutil reset Accessibility com.rosebled.vorssaint.utils
+  tccutil reset ScreenCapture com.rosebled.vorssaint.utils
   ```
 
   This fork has its own grants under
-  `com.coledeb.vorssaint.utils`. Resetting is the way out when System Settings
+  `com.rosebled.vorssaint.utils`. Resetting is the way out when System Settings
   shows the permission as granted but the app disagrees — that happens when a
   grant was given to an earlier ad-hoc build whose signature no longer matches.
 
@@ -144,7 +144,7 @@ The bundled script takes out everything Vorssaint added, the app itself, its pre
 Run it from a clone of this fork: the script also needs `Tools/stop-app.sh` beside it. It checks the installed bundle ID and refuses to remove the official app. Upstream settings and stored data are left intact. The closed-lid `sudoers` rule is shared with the official app, so it is removed too; set it up again from the official app’s closed-lid setting if you use it there. Would you rather do it by hand? Quit Vorssaint, drag it from Applications to the Trash, then clear its permissions.
 
 ```sh
-tccutil reset All com.coledeb.vorssaint.utils
+tccutil reset All com.rosebled.vorssaint.utils
 ```
 
 ## Reporting a useful bug

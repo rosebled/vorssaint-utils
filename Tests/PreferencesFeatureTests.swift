@@ -22,6 +22,20 @@ enum PreferencesFeatureTests {
                 && forkSettings["unrecognizedRecoveryJournal"] == nil,
                      "fork migration carries portable settings without overwriting choices or copying recovery state")
 
+        let renamedFork = Defaults.previousForkPreferencesToMigrate(
+            previous: [DefaultsKey.language: "fr", DefaultsKey.mixerMuteRestoreVolumes: ["app:x": 0.5],
+                       DefaultsKey.fanControlHelperVersion: "7", "coledebPreferencesMigrated": true,
+                       DefaultsKey.recorderSystemAudioTapVerified: true,
+                       DefaultsKey.whatsAppDownloadsAccessConfirmed: true],
+            existing: [DefaultsKey.language: "en"])
+        suite.expect(renamedFork[DefaultsKey.mixerMuteRestoreVolumes] != nil
+                && renamedFork["coledebPreferencesMigrated"] as? Bool == true
+                && renamedFork[DefaultsKey.language] == nil
+                && renamedFork[DefaultsKey.fanControlHelperVersion] == nil
+                && renamedFork[DefaultsKey.recorderSystemAudioTapVerified] == nil
+                && renamedFork[DefaultsKey.whatsAppDownloadsAccessConfirmed] == nil,
+                     "bundle ID change carries every old setting and per-Mac state, but not the old helper registration, permission records or values already set")
+
         // MARK: Registered defaults
 
         let registeredDefaults = Defaults.registeredDefaults

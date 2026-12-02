@@ -22,7 +22,7 @@ enum AppInfo {
     /// The personal fork and local upstream development builds never self-update.
     /// It is never published and never auto-updates; all work is tested here first.
     static var isDeveloperBuild: Bool {
-        Bundle.main.bundleIdentifier == "com.coledeb.vorssaint.utils"
+        Bundle.main.bundleIdentifier == "com.rosebled.vorssaint.utils"
             || (Bundle.main.bundleIdentifier ?? "").hasSuffix(".dev")
     }
 

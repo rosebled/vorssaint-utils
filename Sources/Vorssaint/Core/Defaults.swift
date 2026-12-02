@@ -2091,11 +2091,11 @@ enum Defaults {
     /// System recovery journals and permissions must stay with their original app.
     static func migrateForkPreferences(in defaults: UserDefaults,
                                        bundleIdentifier: String?) {
-        guard bundleIdentifier == "com.coledeb.vorssaint.utils" else { return }
+        guard bundleIdentifier == "com.rosebled.vorssaint.utils" else { return }
         let marker = "coledebPreferencesMigrated"
         guard !defaults.bool(forKey: marker) else { return }
         let legacy = defaults.persistentDomain(forName: "com.vorssaint.utils.dev") ?? [:]
-        let existing = defaults.persistentDomain(forName: "com.coledeb.vorssaint.utils") ?? [:]
+        let existing = defaults.persistentDomain(forName: "com.rosebled.vorssaint.utils") ?? [:]
         for (key, value) in forkPreferencesToMigrate(legacy: legacy, existing: existing) {
             defaults.set(value, forKey: key)
         }
@@ -2108,8 +2108,42 @@ enum Defaults {
             && existing[$0.key] == nil }
     }
 
+    /// The fork's previous bundle ID, before the repository moved to rosebled.
+    static let previousForkBundleIdentifier = "com.coledeb.vorssaint.utils"
+
+    /// Carry everything from the previous fork ID once. It is the same app on
+    /// the same Mac, so recovery journals and per-Mac state come along too.
+    /// Records of the old bundle's helper registration and macOS permissions
+    /// stay behind, since the new ID has neither yet. The old domain is left
+    /// in place as a backup.
+    static func migratePreviousForkIdentity(in defaults: UserDefaults,
+                                            bundleIdentifier: String?) {
+        guard bundleIdentifier == "com.rosebled.vorssaint.utils" else { return }
+        let marker = "rosebledPreferencesMigrated"
+        guard !defaults.bool(forKey: marker) else { return }
+        let previous = defaults.persistentDomain(forName: previousForkBundleIdentifier) ?? [:]
+        let existing = defaults.persistentDomain(forName: "com.rosebled.vorssaint.utils") ?? [:]
+        for (key, value) in previousForkPreferencesToMigrate(previous: previous, existing: existing) {
+            defaults.set(value, forKey: key)
+        }
+        defaults.set(true, forKey: marker)
+    }
+
+    static func previousForkPreferencesToMigrate(previous: [String: Any],
+                                                 existing: [String: Any]) -> [String: Any] {
+        previous.filter { !previousForkIdentityBoundKeys.contains($0.key) && existing[$0.key] == nil }
+    }
+
+    /// Keys that record something macOS granted or registered for one bundle ID.
+    static let previousForkIdentityBoundKeys: Set<String> = [
+        DefaultsKey.fanControlHelperVersion,
+        DefaultsKey.recorderSystemAudioTapVerified,
+        DefaultsKey.whatsAppDownloadsAccessConfirmed,
+    ]
+
     static func register() {
         let defaults = UserDefaults.standard
+        migratePreviousForkIdentity(in: defaults, bundleIdentifier: Bundle.main.bundleIdentifier)
         migrateForkPreferences(in: defaults, bundleIdentifier: Bundle.main.bundleIdentifier)
         migrateClipboardSensitiveTextOptIn(in: defaults)
         migrateNotchAgentsOptIn(in: defaults)

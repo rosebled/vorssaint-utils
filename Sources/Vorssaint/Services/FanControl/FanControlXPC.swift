@@ -10,7 +10,7 @@ import CryptoKit
 enum FanControlIdentifiers {
     static let teamID = "3D485NHW29"
 
-    static let appBundleID = "com.coledeb.vorssaint.utils"
+    static let appBundleID = "com.rosebled.vorssaint.utils"
 
     static let helperID = "\(appBundleID).fan-control"
     static let plistName = "\(helperID).plist"

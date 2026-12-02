@@ -14,7 +14,7 @@ enum QuickTogglesQuitAllTests {
             QuickTogglesSupport.sanitizedQuitAllExceptions([
                 "  com.apple.Safari  ", "com.apple.Safari", finder, "",
                 "com.vorssaint.utils", "com.example.Keep", "com.vorssaint.utils.dev",
-                "com.coledeb.vorssaint.utils",
+                "com.rosebled.vorssaint.utils",
             ]) == [finder, phone, "com.apple.Safari", "com.example.Keep"],
             "quit-all exceptions lead with Finder and Phone, trim, dedupe and drop Vorssaint ids")
 
@@ -28,7 +28,7 @@ enum QuickTogglesQuitAllTests {
             "a regular app outside the list is quit; user exceptions, Finder and Phone are skipped")
         suite.expect(vorssaint.allSatisfy { !exceptions.contains($0) && !quits($0) },
                      "Vorssaint never quits itself, even though it is not in the exception list")
-        suite.expect(!quits("com.coledeb.vorssaint.utils"),
+        suite.expect(!quits("com.rosebled.vorssaint.utils"),
                      "Quit all apps preserves Cole's independently identified fork")
         suite.expect(
             !quits("com.apple.TextEdit", policy: 1) && !quits("com.apple.TextEdit", policy: 2)
@@ -41,7 +41,7 @@ enum QuickTogglesQuitAllTests {
         }
         suite.expect(
             lists("com.apple.Safari") && lists(phone) && !lists(finder)
-                && vorssaint.allSatisfy { !lists($0) } && !lists("com.coledeb.vorssaint.utils")
+                && vorssaint.allSatisfy { !lists($0) } && !lists("com.rosebled.vorssaint.utils")
                 && !lists("com.apple.TextEdit", policy: 1)
                 && !lists("com.apple.TextEdit", terminated: true) && !lists(nil),
             "the window lists regular apps and kept exceptions, never Finder, Vorssaint or hidden apps")
@@ -53,7 +53,7 @@ enum QuickTogglesQuitAllTests {
         let candidates = [
             app(10, "com.apple.TextEdit"), app(11, "com.apple.Safari"), app(12, "com.apple.Notes"),
             app(13, finder), app(14, "com.example.Agent", policy: 1), app(15, "com.vorssaint.utils"),
-            app(16, "com.coledeb.vorssaint.utils"),
+            app(16, "com.rosebled.vorssaint.utils"),
         ]
         func targets(keeping pid: Int32?) -> [Int32] {
             QuickTogglesSupport.batchQuitTargets(candidates, exceptions: exceptions, keepingPID: pid)

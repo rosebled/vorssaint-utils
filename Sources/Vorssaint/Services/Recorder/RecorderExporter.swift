@@ -482,7 +482,7 @@ final class RecorderExporter {
             return nil
         }
         let directory = cache
-            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.coledeb.vorssaint.utils",
+            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.rosebled.vorssaint.utils",
                                     isDirectory: true)
             .appendingPathComponent("Temporary Recording Uploads", isDirectory: true)
         do {

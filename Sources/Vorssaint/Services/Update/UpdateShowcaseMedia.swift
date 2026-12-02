@@ -27,7 +27,7 @@ enum UpdateShowcaseInfo {
     static var cacheDirectory: URL {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        let bundleID = Bundle.main.bundleIdentifier ?? "com.coledeb.vorssaint.utils"
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.rosebled.vorssaint.utils"
         return base
             .appendingPathComponent(bundleID, isDirectory: true)
             .appendingPathComponent("UpdateShowcase", isDirectory: true)

@@ -12,7 +12,7 @@ sed -n '/^if (( INSTALL )); then$/,$p' build.sh \
 INSTALL=1
 APP_NAME=Vorssaint
 EXECUTABLE=Vorssaint
-APP_BUNDLE_ID=com.coledeb.vorssaint.utils
+APP_BUNDLE_ID=com.rosebled.vorssaint.utils
 STAGE="$install_test_dir/stage"
 mkdir -p "$STAGE"
 print new > "$STAGE/content"
@@ -38,8 +38,8 @@ for DEV in 1 0; do
         [[ "$(cat "$install_test_dir/Applications/$name.app/content")" == original ]]
     done
 done
-# Replacing upstream (or the old development build) replaces only its app bundle.
-for installed_id in com.vorssaint.utils com.vorssaint.utils.dev; do
+# Replacing upstream, the old development build or the fork's previous ID replaces only its app bundle.
+for installed_id in com.vorssaint.utils com.vorssaint.utils.dev com.coledeb.vorssaint.utils; do
     stopped=(); signed=()
     mkdir -p "$install_test_dir/Applications/Vorssaint.app/Contents"
     /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string $installed_id" \

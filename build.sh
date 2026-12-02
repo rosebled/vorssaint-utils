@@ -45,14 +45,14 @@ done
 if (( DEV )); then
     APP_NAME="Vorssaint"
     EXECUTABLE="Vorssaint"
-    APP_BUNDLE_ID="com.coledeb.vorssaint.utils"
+    APP_BUNDLE_ID="com.rosebled.vorssaint.utils"
     BUILD_VARIANT_FLAGS=(-D VORSSAINT_DEVELOPMENT)
     APP_OPTIMIZATION_FLAGS=(-Onone)
     BUILD_CONFIGURATION="debug"
 else
     APP_NAME="Vorssaint"
     EXECUTABLE="Vorssaint"
-    APP_BUNDLE_ID="com.coledeb.vorssaint.utils"
+    APP_BUNDLE_ID="com.rosebled.vorssaint.utils"
     BUILD_VARIANT_FLAGS=()
     APP_OPTIMIZATION_FLAGS=(-O)
     BUILD_CONFIGURATION="release"
@@ -935,7 +935,7 @@ if (( INSTALL )); then
     mkdir -p "${INSTALL_DEST:h}"
     if [[ -d "$INSTALL_DEST" ]]; then
         installed_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$INSTALL_DEST/Contents/Info.plist")" || exit 1
-        [[ "$installed_id" == "$APP_BUNDLE_ID" || "$installed_id" == "com.vorssaint.utils.dev" || "$installed_id" == "com.vorssaint.utils" ]] || { echo "✗ Install destination belongs to another app" >&2; exit 1; }
+        [[ "$installed_id" == "$APP_BUNDLE_ID" || "$installed_id" == "com.coledeb.vorssaint.utils" || "$installed_id" == "com.vorssaint.utils.dev" || "$installed_id" == "com.vorssaint.utils" ]] || { echo "✗ Install destination belongs to another app" >&2; exit 1; }
         if [[ "$installed_id" != "$APP_BUNDLE_ID" ]]; then
             ./Tools/stop-app.sh "$installed_id"
         fi
