@@ -6,8 +6,8 @@ import SwiftUI
 
 /// Per-app volume sliders, the mixer macOS never shipped. Shows every app
 /// holding an audio connection (a green dot marks the ones playing right now).
-/// 100% is untouched passthrough; below it attenuates and above it (up to 200%)
-/// boosts, with the slider and percentage turning amber in the boost range.
+/// The slider attenuates below 100% and boosts up to 200%. An explicit reset
+/// restores direct playback when the app has no output route to enforce.
 struct MixerSection: View {
     @ObservedObject private var deviceIcons = AudioDeviceIconStore.shared
     @Environment(\.notchPresentation) private var inNotch
@@ -1101,7 +1101,7 @@ private struct MixerRow: View {
     private var displayedVolume: Double { mixer.displayedVolume(for: app) }
     private var percentColor: Color { isMuted ? Color.secondary.opacity(0.5) : (isBoosting ? boostColor : .secondary) }
     private var isBoosting: Bool { (displayedVolume * 100).rounded() > 100 }
-    private var isAtUnity: Bool { (app.volume * 100).rounded() == 100 }
+    private var canResetVolume: Bool { mixer.canResetVolume(for: app) }
 
     /// SoundSource-sized icon spanning the row's two lines (issue #166); the
     /// bitmap must be requested at this size or the upscale looks blurry.
@@ -1187,12 +1187,12 @@ private struct MixerRow: View {
                                     .foregroundStyle(percentColor)
                             }
                         } onCommit: {
-                            mixer.setVolume($0, for: app)
+                            mixer.setVolume($0, for: app, keepingUnityTap: false)
                         }
                         .disabled(isMuted)
 
                         Button {
-                            mixer.setVolume(1, for: app)
+                            mixer.resetVolume(for: app)
                         } label: {
                             Image(systemName: "arrow.counterclockwise")
                                 .font(.system(size: 9.5, weight: .semibold))
@@ -1201,8 +1201,8 @@ private struct MixerRow: View {
                         }
                         .buttonStyle(.plain)
                         .help(l10n.s.mixerResetTooltip)
-                        .opacity(isAtUnity ? 0 : 1)
-                        .disabled(isAtUnity)
+                        .opacity(canResetVolume ? 1 : 0)
+                        .disabled(!canResetVolume)
 
                         Button {
                             mixer.toggleMute(app)
