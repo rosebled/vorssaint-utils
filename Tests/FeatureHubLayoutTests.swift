@@ -21,7 +21,9 @@ enum FeatureHubLayoutTests {
         typealias PermissionsPortalSections = FeatureHubLayoutTests.PermissionsPortalSections
         enum Tab { case features, permissions }
         @ObservedObject var features = FeatureRuntime.shared
+        let l10n = L10n.shared
         @State var tab = Tab.features
+        @State var searchQuery = ""
         @State var confirmingPreset: FeaturePreset?
         var neverUsed: [AppFeature] { features.offersNeverUsed ? [.notch] : [] }
         let recentlyUninstalled: [AppFeature] = []
@@ -36,6 +38,11 @@ enum FeatureHubLayoutTests {
             Text("Dynamic Island").frame(height: 900).id(FeatureGroup.dynamicIsland)
         }
         var presetsCard: some View { Text("Presets").frame(height: 180) }
+        func featureRows(_ members: [AppFeature]) -> some View {
+            ForEach(members, id: \.self) { feature in
+                FeatureRow(feature: feature).frame(height: 44)
+            }
+        }
         func groupCard(_ group: FeatureGroup) -> some View {
             SettingsCard {
                 Text(group.rawValue)
@@ -86,8 +93,9 @@ enum FeatureHubLayoutTests {
         }
         // An animated change keeps the whole 0.3 s, longer than its 0.22 s
         // animation; anything else returns once the layout stops moving.
-        func settle(animated: Bool = false, line: UInt = #line) {
-            Settle.quietly(limit: 0.3, minimum: animated ? 0.3 : 0, line: line) { Settle.geometry(of: host) }
+        func settle(_ target: NSView? = nil, animated: Bool = false, line: UInt = #line) {
+            let view = target ?? host
+            Settle.quietly(limit: 0.3, minimum: animated ? 0.3 : 0, line: line) { Settle.geometry(of: view) }
         }
         settle()
         guard let scroll = descendant(NSScrollView.self, in: host) else {
@@ -224,6 +232,22 @@ enum FeatureHubLayoutTests {
                              "changing the never-used offer keeps the viewport inside the document")
             }
         }
+        let hub = FeatureStrings.hub(.enUS)
+        func rows(matching query: String) -> Set<AppFeature> {
+            let results = NSHostingView(rootView: Page(searchQuery: query))
+            window.contentView = results
+            settle(results)
+            return Set(AppFeature.allCases.filter { row($0, in: results) != nil })
+        }
+        let finderTitle = AppFeature.finderNewFile.hubTitle(L10n.shared.s, hub: hub)
+        suite.expect(rows(matching: finderTitle).contains(.finderNewFile),
+                     "the feature catalog finds a utility by its localized name")
+        suite.expect(rows(matching: hub.descSwitcher).contains(.switcher),
+                     "the feature catalog finds a utility by its description")
+        suite.expect(Set(AppFeature.features(in: .sound)).isSubset(of: rows(matching: hub.groupSound)),
+                     "searching for a category shows its member features")
+        suite.expect(rows(matching: "xqz-unmatched-feature").isEmpty,
+                     "a feature query with no matches displays no catalog rows")
     }
 
     private static func row(_ feature: AppFeature, in view: NSView) -> FeatureRowView? {
