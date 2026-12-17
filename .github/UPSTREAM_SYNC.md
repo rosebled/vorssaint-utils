@@ -15,6 +15,17 @@ the original upstream commits. Keep the `upstream` branch after merging.
 The **Upstream merge check** commit status reports whether the PR merges cleanly
 into `main`; a failure requires manual conflict resolution. Nothing is
 automatically merged into `main`.
+
+GitHub does not let the built-in token push commits that change workflow files.
+When an upstream update contains one, the run leaves the `upstream` branch where
+it is and opens the PR straight from `vorssaint/vorssaint-utils:main` instead.
+That PR receives new upstream commits immediately rather than twice daily, and
+it is reused until merged. Review and merge it the same way. If an older PR from
+`upstream` is open too, merging the direct one covers both. The branch may stay
+behind from then on, and later runs keep using direct PRs. To return to the
+branch, advance it once with your own GitHub login:
+`git push fork origin/main:refs/heads/upstream` after `git fetch origin`.
+
 If someone adds custom commits to `upstream` or the original repo rewrites its
 history, the workflow fails rather than overwriting that branch.
 

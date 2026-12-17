@@ -3,7 +3,8 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from sync_upstream import REPOSITORY, STATUS_CONTEXT, merge_commit, report_conflicts, sync
+from sync_upstream import (DIRECT_BRANCH, REPOSITORY, STATUS_CONTEXT, RequestFailed, api,
+                           merge_commit, report_conflicts, sync)
 
 
 class SyncTests(unittest.TestCase):
@@ -16,7 +17,7 @@ class SyncTests(unittest.TestCase):
 
     def test_fast_forward_and_create_pr(self):
         api = Mock(side_effect=[{"object": {"sha": "b"}}, {"object": {"sha": "a"}},
-                               {"status": "ahead"}, {}, {"ahead_by": 3}, [], {"html_url": "https://example.test/pr/1", "number": 1}])
+                               {"status": "ahead"}, {}, {"ahead_by": 3}, [], [], {"html_url": "https://example.test/pr/1", "number": 1}])
         message, number, sha = sync(api)
         self.assertIn("Created update PR", message)
         self.assertEqual((number, sha), (1, "b"))
@@ -25,10 +26,40 @@ class SyncTests(unittest.TestCase):
         self.assertTrue(writes[0].args[1].endswith("/git/refs/heads/upstream"))
         self.assertEqual(writes[0].args[2], {"sha": "b", "force": False})
         self.assertEqual(writes[1].args[2]["base"], "main")
+        self.assertEqual(writes[1].args[2]["head"], "upstream")
+
+    def test_refused_update_opens_pr_from_source(self):
+        api = Mock(side_effect=[{"object": {"sha": "b"}}, {"object": {"sha": "a"}}, {"status": "ahead"},
+                               RequestFailed("not accessible (HTTP 403)"), {"ahead_by": 3}, [],
+                               {"html_url": "https://example.test/pr/2", "number": 2, "head": {"sha": "c"}}])
+        message, number, sha = sync(api)
+        self.assertIn("Created update PR", message)
+        self.assertEqual((number, sha), (2, "c"), "a source that moved meanwhile is reported at its new commit")
+        created = api.call_args_list[-1]
+        self.assertEqual(created.args[0], "POST")
+        self.assertEqual((created.args[2]["base"], created.args[2]["head"]), ("main", DIRECT_BRANCH))
+        self.assertFalse(created.args[2]["maintainer_can_modify"])
+
+    def test_direct_pr_is_reused(self):
+        pull = [{"html_url": "https://example.test/pr/2", "number": 2, "head": {"sha": "c"}}]
+        for update in (RequestFailed("not accessible (HTTP 403)"), {}):
+            with self.subTest(update=update):
+                api = Mock(side_effect=[{"object": {"sha": "b"}}, {"object": {"sha": "a"}}, {"status": "ahead"},
+                                       update, {"ahead_by": 3}, pull])
+                message, number, sha = sync(api)
+                self.assertIn("tracking upstream", message)
+                self.assertEqual((number, sha), (2, "c"))
+                self.assertFalse(any(call.args[0] == "POST" for call in api.call_args_list))
+
+    @patch("sync_upstream.subprocess.run")
+    def test_refused_request_reports_githubs_reason(self, run):
+        run.return_value = Mock(returncode=1, stdout="", stderr="gh: no workflows permission (HTTP 403)")
+        with self.assertRaisesRegex(RequestFailed, "no workflows permission"):
+            api("GET", "repos/example")
 
     def test_existing_pr_is_reused(self):
         api = Mock(side_effect=[{"object": {"sha": "a"}}, {"object": {"sha": "a"}},
-                               {"ahead_by": 2}, [{"html_url": "https://example.test/pr/1", "number": 1}]])
+                               {"ahead_by": 2}, [], [{"html_url": "https://example.test/pr/1", "number": 1}]])
         message, number, sha = sync(api)
         self.assertIn("tracking upstream", message)
         self.assertEqual((number, sha), (1, "a"))
@@ -44,7 +75,7 @@ class SyncTests(unittest.TestCase):
 
     def test_dry_run_never_writes(self):
         api = Mock(side_effect=[{"object": {"sha": "b"}}, {"object": {"sha": "a"}},
-                               {"status": "ahead"}, {"ahead_by": 1}, []])
+                               {"status": "ahead"}, {"ahead_by": 1}, [], []])
         message, number, sha = sync(api, dry_run=True)
         self.assertIn("Would open", message)
         self.assertEqual((number, sha), (None, None))
@@ -52,15 +83,15 @@ class SyncTests(unittest.TestCase):
 
     def test_update_failure_stops_before_pr(self):
         api = Mock(side_effect=[{"object": {"sha": "b"}}, {"object": {"sha": "a"}},
-                               {"status": "ahead"}, RuntimeError("ref changed")])
-        with self.assertRaisesRegex(RuntimeError, "ref changed"):
+                               {"status": "ahead"}, RequestFailed("not a fast forward (HTTP 422)")])
+        with self.assertRaisesRegex(RequestFailed, "not a fast forward"):
             sync(api)
         self.assertEqual(api.call_count, 4)
 
 
     def test_dry_run_existing_pr_returns_no_status_target(self):
         api = Mock(side_effect=[{"object": {"sha": "a"}}, {"object": {"sha": "a"}},
-                               {"ahead_by": 2}, [{"html_url": "https://example.test/pr/1", "number": 1}]])
+                               {"ahead_by": 2}, [], [{"html_url": "https://example.test/pr/1", "number": 1}]])
         message, number, sha = sync(api, dry_run=True)
         self.assertIn("tracking upstream", message)
         self.assertEqual((number, sha), (None, None))
