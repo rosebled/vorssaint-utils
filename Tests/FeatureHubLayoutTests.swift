@@ -91,11 +91,8 @@ enum FeatureHubLayoutTests {
             runtime.needsRestartToUnload = false
             runtime.offersNeverUsed = false
         }
-        // An animated change keeps the whole 0.3 s, longer than its 0.22 s
-        // animation; anything else returns once the layout stops moving.
-        func settle(_ target: NSView? = nil, animated: Bool = false, line: UInt = #line) {
-            let view = target ?? host
-            Settle.quietly(limit: 0.3, minimum: animated ? 0.3 : 0, line: line) { Settle.geometry(of: view) }
+        func settle(_ target: NSView? = nil, animated: Bool = false) {
+            TestLayout.settle(target ?? host, animated: animated)
         }
         settle()
         guard let scroll = descendant(NSScrollView.self, in: host) else {
@@ -219,7 +216,7 @@ enum FeatureHubLayoutTests {
                                  "removing the notice clamps the viewport before the next layout")
                 }
             }
-            settle()
+            settle(animated: true)
             let current = rowFrame(.fanControl)
             suite.expect(abs(scroll.contentView.bounds.minY - offset) < 2,
                          "two pending notice changes preserve the distance from the bottom")

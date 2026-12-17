@@ -48,9 +48,7 @@ enum NotchAgentLimitReadingTests {
                                 .environment(\.locale, locale).frame(width: width, height: 24))
                             window.contentView = host
                             window.setContentSize(CGSize(width: width, height: 24))
-                            settle(host)
-                            let readings = elements(host)
-                                .filter { $0.accessibilityIdentifier?() == "notch.agentLimitShare" }
+                            let readings = shareReadings(in: host)
                             let context = "\(language.rawValue), \(width) pt, \(title), \(share), reset \(countdown ?? "none")"
                             suite.expect(readings.count == 1, "one visible limit reading: \(context)")
                             guard let reading = readings.first else { continue }
@@ -196,15 +194,21 @@ enum NotchAgentLimitReadingTests {
         }
     }
 
-    /// Returns once the accessibility tree the checks read stops changing,
-    /// within the 0.05 s these checks always waited.
-    @MainActor private static func settle(_ host: NSView, line: UInt = #line) {
-        Settle.quietly(limit: 0.05, quiet: 0.015, line: line) { () -> [String] in
+    // New hosting views create their accessibility tree lazily. Wait only
+    // until the share has a frame, then verify its text and bounds as usual.
+    @MainActor private static func shareReadings(in host: NSView) -> [AnyObject] {
+        let deadline = Date().addingTimeInterval(0.05)
+        while true {
             host.layoutSubtreeIfNeeded()
-            return elements(host).map { element in
-                "\(element.accessibilityIdentifier?() ?? "")|\(readingText(element) ?? "")|\(element.accessibilityFrame?() ?? .zero)"
-            }
+            let readings = elements(host).filter { $0.accessibilityIdentifier?() == "notch.agentLimitShare" }
+            if readings.first?.accessibilityFrame?().isEmpty == false || Date() >= deadline { return readings }
+            RunLoop.main.run(until: min(deadline, Date().addingTimeInterval(0.005)))
         }
+    }
+
+    @MainActor private static func settle(_ host: NSView) {
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         host.layoutSubtreeIfNeeded()
     }
 

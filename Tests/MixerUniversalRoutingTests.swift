@@ -33,7 +33,9 @@ enum MixerUniversalRoutingContract {
         var values: [String: String] = [:]
         var arrays: [String: [String]] = [:]
         var savedLevels: [String: Double] = [:]
+        var savedBoosts: [String: Double] = [:]
         func set(_ values: [String: Double], forKey key: String) {
+            if key == DefaultsKey.curvedAppVolumeBoosts { savedBoosts = values; return }
             precondition(key == DefaultsKey.appVolumes)
             savedLevels = values
         }
@@ -163,6 +165,13 @@ enum MixerUniversalRoutingContract {
         suite.expect(pinnedRows.count == 2 && pinnedRows.contains {
             $0.id == "com.example.idle" && $0.audioObjects.isEmpty && $0.volume == 0.6
         }, "silent pinned apps keep their saved volume and an active pin with a reported pid of -1 keeps one row")
+        if let app = mixer.apps.first {
+            mixer.setVolume(1.5, for: app)
+            suite.expect(Preferences.standard.savedBoosts == [app.id: 1.5],
+                         "a slider records only its boosted position for the current curve")
+            mixer.setVolume(1, for: app)
+            suite.expect(Preferences.standard.savedBoosts.isEmpty, "returning to unity clears the recorded boost")
+        }
     }
 
     private static func callAudioCompatibility(_ suite: TestSuite) {
