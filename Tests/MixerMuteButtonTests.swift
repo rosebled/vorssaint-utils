@@ -20,11 +20,21 @@ enum MixerMuteButtonTests {
     struct MixerApp {
         let id: String
         var volume: Double
+        var mutedRequest: Double?
     }
     class AppMuteFixture {
         var lastAudibleVolume: [String: Double] = [:]
         var writes: [Double] = []
-        func setVolume(_ value: Double, for app: MixerApp) { writes.append(value) }
+        /// The mute branch of the mixer's `setVolume`, which
+        /// `MixerUniversalRoutingTests` runs with its real body.
+        func setVolume(_ value: Double, for app: MixerApp, togglingMute: Bool = false) {
+            guard togglingMute, app.volume <= 0.001 else {
+                if app.volume > 0.001 { lastAudibleVolume[app.id] = app.volume }
+                writes.append(value)
+                return
+            }
+            writes.append(app.mutedRequest ?? lastAudibleVolume[app.id] ?? 1)
+        }
     }
     class InputFixture {
         var listenerInstalled = true
@@ -190,6 +200,8 @@ enum MixerMuteButtonTests {
         }
         suite.expect(mixer.displayedVolume(for: MixerApp(id: "app-0", volume: 0)) == 0.25,
                      "muted apps retain independent levels")
+        suite.expect(mixer.displayedVolume(for: MixerApp(id: "app-0", volume: 0, mutedRequest: 0.9)) == 0.9,
+                     "a muted level still waiting for its output is the one displayed, as unmuting resumes it")
         let unknown = MixerApp(id: "new-muted-app", volume: 0)
         suite.expect(mixer.displayedVolume(for: unknown) == 1, "unknown previous level displays the existing unity unmute default")
         mixer.toggleMute(unknown)

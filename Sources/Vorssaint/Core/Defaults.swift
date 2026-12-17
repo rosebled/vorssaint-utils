@@ -137,6 +137,8 @@ enum DefaultsKey {
     static let dockPreviewEnabled = "dockPreviewEnabled"
     static let dockPreviewKeepDockVisible = "dockPreviewKeepDockVisible"
     static let dockPreviewRestoreAutohide = "dockPreviewRestoreAutohide" // local crash recovery; never backed up
+    static let dockPreviewAppScope = "dockPreviewAppScope"
+    static let dockPreviewSelectedApps = "dockPreviewSelectedApps"
     static let dockPreviewCurrentSpaceOnly = "dockPreviewCurrentSpaceOnly"
     static let dockPreviewBackgroundOpacity = "dockPreviewBackgroundOpacity" // how solid the preview panel's material is drawn (DockPreviewSupport.backgroundOpacityRange)
     static let dockPreviewOpenDelay = "dockPreviewOpenDelay" // milliseconds the cursor must rest on a Dock icon before its panel opens (DockPreviewSupport.openDelayMillisecondsRange)
@@ -160,7 +162,9 @@ enum DefaultsKey {
     static let whatsNewSeenVersion = "whatsNewSeenVersion"   // last version that finished the window
     static let whatsNewKnownFeatures = "whatsNewKnownFeatures" // comma-joined AppFeature raw values
     static let appVolumes = "appVolumes"                  // [bundle id: 0...2]
-    static let appVolumesArePositions = "appVolumesArePositions" // appVolumes hold slider positions, not gains; travels with them so an older backup converts on restore
+    static let appVolumesArePositions = "appVolumesArePositions"
+    static let appVolumeBoostFollowsCurve = "appVolumeBoostFollowsCurve"
+    static let pendingAppVolumePositions = "pendingAppVolumePositions"
     static let appOutputDevices = "appOutputDevices"      // [bundle id: audio device UID]
     static let mixerMuteRestoreVolumes = "mixerMuteRestoreVolumes" // ["app:<id>" | "alerts:<id>" | "input:<uid>": level a mute button restores]
     static let mixerCallAppVolumeEnabled = "mixerCallAppVolumeEnabled" // bundle ids explicitly allowed to process call audio despite screen-sharing echo
@@ -453,6 +457,7 @@ enum DefaultsKey {
     static let menuBarMetricOrder = "menuBarMetricOrder" // comma-separated MenuBarMetric raw values
     static let menuBarCombineTemperatures = "menuBarCombineTemperatures" // usage/charge + temperature in one block when possible
     static let menuBarSeparateMetrics = "menuBarSeparateMetrics" // one status item per active metric
+    static let menuBarReadingClicks = "menuBarReadingClicks" // a click on a metric in the combined item opens its details, as a separate item does
     static let menuBarNetworkUploadFirst = "menuBarNetworkUploadFirst" // network menu bar block shows upload above download
     static let menuBarLabelStyle = "menuBarLabelStyle"     // compact | classic
     static let menuBarMemoryStyle = "menuBarMemoryStyle"   // dot | percent | both
@@ -643,6 +648,7 @@ enum DefaultsKey {
     static let screenQRShortcutEnabled = "screenQRShortcutEnabled"
     static let screenQRShortcut = "screenQRShortcut"
     static let screenOCRRemoveLineBreaks = "screenOCRRemoveLineBreaks"
+    static let screenOCRShowCopyConfirmation = "screenOCRShowCopyConfirmation"
     static let screenOCRDetectQRCodes = "screenOCRDetectQRCodes" // QR content wins over OCR text
     static let micMuteShortcutEnabled = "micMuteShortcutEnabled"
     static let micMuteShortcut = "micMuteShortcut"
@@ -1380,6 +1386,8 @@ enum Defaults {
         DefaultsKey.switcherMaxColumns: 0,
         DefaultsKey.minimalWindowPreviews: false,
         DefaultsKey.dockPreviewEnabled: false,
+        DefaultsKey.dockPreviewAppScope: DockPreviewAppFilter.Scope.all.rawValue,
+        DefaultsKey.dockPreviewSelectedApps: [String](),
         DefaultsKey.dockPreviewCurrentSpaceOnly: false,
         DefaultsKey.dockPreviewKeepDockVisible: false,
         DefaultsKey.dockPreviewBackgroundOpacity: 1.0,
@@ -1784,6 +1792,7 @@ enum Defaults {
         DefaultsKey.menuBarMetricOrder: defaultMenuBarMetricOrder.joined(separator: ","),
         DefaultsKey.menuBarCombineTemperatures: true,
         DefaultsKey.menuBarSeparateMetrics: false,
+        DefaultsKey.menuBarReadingClicks: false,
         DefaultsKey.menuBarNetworkUploadFirst: false,
         DefaultsKey.menuBarLabelStyle: "compact",
         DefaultsKey.menuBarMemoryStyle: "percent",
@@ -1937,6 +1946,7 @@ enum Defaults {
         DefaultsKey.screenQRShortcutEnabled: false,
         DefaultsKey.screenQRShortcut: GlobalShortcut.screenQRDefault.storageValue,
         DefaultsKey.screenOCRRemoveLineBreaks: false,
+        DefaultsKey.screenOCRShowCopyConfirmation: true,
         DefaultsKey.screenOCRDetectQRCodes: true,
         DefaultsKey.micMuteShortcutEnabled: false,
         DefaultsKey.micMuteShortcut: GlobalShortcut.micMuteDefault.storageValue,
@@ -2181,8 +2191,7 @@ enum Defaults {
         DefaultsKey.whatsAppDownloadsAccessConfirmed,
     ]
 
-    static func register() {
-        let defaults = UserDefaults.standard
+    static func register(in defaults: UserDefaults = .standard) {
         migratePreviousForkIdentity(in: defaults, bundleIdentifier: Bundle.main.bundleIdentifier)
         migrateForkPreferences(in: defaults, bundleIdentifier: Bundle.main.bundleIdentifier)
         migrateClipboardSensitiveTextOptIn(in: defaults)
@@ -2907,6 +2916,14 @@ enum Defaults {
         return min(max(volume, 0), 2)
     }
 
+    /// Reject malformed preferences instead of turning them into a request
+    /// for maximum boost. Property lists bridge booleans to NSNumber too.
+    static func validAppLevel(_ value: Any, maximum: Double) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite, (0...maximum).contains(number.doubleValue) else { return nil }
+        return number.doubleValue
+    }
+
     /// The volume the speakers are set to when headphones disconnect. At zero
     /// the lowering also turns their mute on, because the bottom of the level
     /// range is still faintly audible on some speakers. The default stays
@@ -2934,22 +2951,59 @@ enum Defaults {
         defaults.set(true, forKey: DefaultsKey.mixerHeadphonesDisconnectSilenceAllowed)
     }
 
-    /// App volumes were saved as the gain itself until the sliders followed
-    /// perceived loudness. Each saved level moves once to the slider position
-    /// that plays it exactly as loud as before, so the update changes where a
-    /// slider sits, never how an app sounds. The marker travels with the
-    /// volumes in a backup: restoring one written before the change clears
-    /// it, and the relaunch that follows converts that backup's levels too.
-    static func migrateAppVolumesToPositions(in defaults: UserDefaults) {
-        guard !defaults.bool(forKey: DefaultsKey.appVolumesArePositions) else { return }
-        defer { defaults.set(true, forKey: DefaultsKey.appVolumesArePositions) }
-        guard let saved = defaults.dictionary(forKey: DefaultsKey.appVolumes), !saved.isEmpty else { return }
-        var positions: [String: Double] = [:]
-        for (id, value) in saved {
-            guard let gain = (value as? NSNumber)?.doubleValue, gain.isFinite else { continue }
-            positions[id] = MixerRoutingSupport.volume(forGain: sanitizedAppVolume(gain))
+    enum AppVolumeFormat {
+        case legacyGain, linearBoostPosition, gain, position
+    }
+
+    static func appVolumePositions(_ levels: [String: Any], from format: AppVolumeFormat) -> [String: Double] {
+        let maximum = format == .gain ? Double(MixerRoutingSupport.maximumGain) : 2
+        return levels.compactMapValues { value in
+            guard let level = validAppLevel(value, maximum: maximum) else { return nil }
+            switch format {
+            case .legacyGain, .gain: return MixerRoutingSupport.volume(forGain: level)
+            case .linearBoostPosition: return MixerRoutingSupport.volume(forLinearBoostPosition: level)
+            case .position: return level
+            }
         }
-        defaults.set(positions, forKey: DefaultsKey.appVolumes)
+    }
+
+    /// Before 3.4.2 local gains stopped at 2. From 3.4.2 through 3.4.6 the
+    /// mixer squared positions below unity and applied boost linearly.
+    /// Move 150% to about 122% so it still plays at 1.5x.
+    static func migrateAppVolumesToPositions(in defaults: UserDefaults) {
+        let positions = defaults.bool(forKey: DefaultsKey.appVolumesArePositions)
+        let pending = DefaultsKey.pendingAppVolumePositions
+        if let saved = defaults.dictionary(forKey: pending) {
+            // Resume an interrupted write without taking a second square root.
+            defaults.set(appVolumePositions(saved, from: .position), forKey: DefaultsKey.appVolumes)
+        } else {
+            if positions && defaults.bool(forKey: DefaultsKey.appVolumeBoostFollowsCurve) { return }
+            if positions { migrateAppMuteRestoreLevelsToBoostCurve(in: defaults) }
+            if let saved = defaults.dictionary(forKey: DefaultsKey.appVolumes) {
+                let converted = appVolumePositions(saved, from: positions ? .linearBoostPosition : .legacyGain)
+                defaults.set(converted, forKey: pending)
+                defaults.set(converted, forKey: DefaultsKey.appVolumes)
+            }
+        }
+        defaults.set(true, forKey: DefaultsKey.appVolumesArePositions)
+        defaults.set(true, forKey: DefaultsKey.appVolumeBoostFollowsCurve)
+        defaults.removeObject(forKey: pending)
+    }
+
+    /// The level a muted app returns to is a slider position too, so it moves
+    /// with the boost curve or the app would unmute louder than it was. Device
+    /// and alert levels never pass 100% and keep their values. If this is cut
+    /// short and runs again, a boost only lands lower, never louder.
+    private static func migrateAppMuteRestoreLevelsToBoostCurve(in defaults: UserDefaults) {
+        guard let saved = defaults.dictionary(forKey: DefaultsKey.mixerMuteRestoreVolumes) else { return }
+        let converted = saved.reduce(into: [String: Any]()) { levels, entry in
+            guard entry.key.hasPrefix("app:"), let level = entry.value as? Double else {
+                levels[entry.key] = entry.value
+                return
+            }
+            levels[entry.key] = MixerRoutingSupport.volume(forLinearBoostPosition: level)
+        }
+        defaults.set(converted, forKey: DefaultsKey.mixerMuteRestoreVolumes)
     }
 
     static func sanitizedAppOutputDeviceUID(_ value: Any?) -> String? {

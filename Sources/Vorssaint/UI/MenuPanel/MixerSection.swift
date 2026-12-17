@@ -1100,7 +1100,8 @@ private struct MixerRow: View {
     private var isMuted: Bool { app.volume <= 0.001 }
     private var displayedVolume: Double { mixer.displayedVolume(for: app) }
     private var percentColor: Color { isMuted ? Color.secondary.opacity(0.5) : (isBoosting ? boostColor : .secondary) }
-    private var isBoosting: Bool { (displayedVolume * 100).rounded() > 100 }
+    private var percent: Int { MixerRoutingSupport.displayPercent(forAppVolume: displayedVolume) }
+    private var isBoosting: Bool { percent > 100 }
     private var canResetVolume: Bool { mixer.canResetVolume(for: app) }
 
     /// SoundSource-sized icon spanning the row's two lines (issue #166); the
@@ -1166,22 +1167,23 @@ private struct MixerRow: View {
                                           accentRevision: accentRevision,
                                           glassEnabled: glassEnabled,
                                           maximum: AppVolumeMixer.maxVolume,
-                                          accessibilityLabel: app.name)
+                                          accessibilityLabel: app.name,
+                                          valueLabel: "\(percent)%")
                             .disabled(isMuted)
 
-                        EditableVolumePercent(currentPercent: MixerRoutingSupport.displayPercent(forVolume: displayedVolume),
+                        EditableVolumePercent(currentPercent: percent,
                                               maximumPercent: Int(AppVolumeMixer.maxVolume * 100),
                                               width: 42,
-                                              editorID: "app:\(app.id)",
+                                              editorID: "app:\(app.volumeEditorID)",
                                               editingID: $editingVolumeID,
-                                              accessibilityLabel: app.name) {
+                                              accessibilityLabel: app.name, inputVolume: displayedVolume) {
                             HStack(spacing: 2) {
                                 if isBoosting {
                                     Image(systemName: "bolt.fill")
                                         .font(.system(size: 8, weight: .bold))
                                         .foregroundStyle(percentColor)
                                 }
-                                Text("\(MixerRoutingSupport.displayPercent(forVolume: displayedVolume))%")
+                                Text("\(percent)%")
                                     .font(.system(size: 10.5, weight: .medium))
                                     .monospacedDigit()
                                     .foregroundStyle(percentColor)
@@ -1396,7 +1398,7 @@ struct EditableVolumePercent<Label: View>: View {
 
     @discardableResult
     private func commit() -> Bool {
-        // Keep the input's exact gain, including any adjustment made externally
+        // Keep the exact level, including any adjustment made externally
         // while the field was open, when the user leaves its text untouched.
         guard isEnabled, draft != initialInputDraft else {
             editingID = nil
@@ -1511,6 +1513,9 @@ private struct AutofocusingVolumeTextField: NSViewRepresentable {
         func control(_ control: NSControl,
                      textView: NSTextView,
                      doCommandBy commandSelector: Selector) -> Bool {
+            // SwiftUI can rebind the delegate to the new row before AppKit
+            // finishes delivering a command from the retired field editor.
+            guard isActive, !isFinishing else { return false }
             if commandSelector == #selector(NSResponder.insertNewline(_:)) {
                 text.wrappedValue = (control as? NSTextField)?.stringValue ?? text.wrappedValue
                 if onSubmit() { isFinishing = true }

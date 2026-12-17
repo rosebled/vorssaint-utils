@@ -199,6 +199,45 @@ struct AudioDeviceIconStrings {
             shared: "Zmeny platia všade, kde sa toto zariadenie zobrazuje.",
             showAllSymbols: "Zobraziť všetky symboly",
             done: "Hotovo")
+        case .nl: return Self(
+            devices: "Audioapparaten",
+            icons: "Apparaatsymbolen",
+            caption: "Kies de symbolen voor je apparaten in heel Vorssaint.",
+            input: "Invoer",
+            automatic: "Automatisch",
+            change: "Wijzig",
+            reset: "Herstel standaard",
+            search: "Zoek macOS-symbolen",
+            noMatches: "Geen overeenkomende symbolen",
+            shared: "Wijzigingen gelden overal waar dit apparaat verschijnt.",
+            showAllSymbols: "Toon alle symbolen",
+            done: "Gereed")
+        case .cs: return Self(
+            devices: "Zvuková zařízení",
+            icons: "Ikony zařízení",
+            caption: "Vyberte ikony zařízení v celém Vorssaint.",
+            input: "Vstup",
+            automatic: "Automaticky",
+            change: "Změnit",
+            reset: "Obnovit výchozí",
+            search: "Hledat symboly macOS",
+            noMatches: "Žádné odpovídající symboly",
+            shared: "Změny platí všude, kde se toto zařízení zobrazuje.",
+            showAllSymbols: "Zobrazit všechny symboly",
+            done: "Hotovo")
+        case .ca: return Self(
+            devices: "Dispositius d’àudio",
+            icons: "Icones dels dispositius",
+            caption: "Tria les icones dels teus dispositius a tot el Vorssaint.",
+            input: "Entrada",
+            automatic: "Automàtic",
+            change: "Canvia",
+            reset: "Restaura els valors per defecte",
+            search: "Cerca símbols del macOS",
+            noMatches: "No hi ha símbols coincidents",
+            shared: "Els canvis s’apliquen a tot arreu on aparegui aquest dispositiu.",
+            showAllSymbols: "Mostra tots els símbols",
+            done: "Fet")
         case .tr: return Self(
             devices: "Ses aygıtları",
             icons: "Aygıt simgeleri",
